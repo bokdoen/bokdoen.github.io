@@ -64,3 +64,8 @@ footer{padding:28px 0 90px;color:var(--muted);font-size:14px;border-top:1px soli
 .feature img{width:140px;height:100px;object-fit:cover;border-radius:10px}
 .feature b{color:var(--navy);font-size:18px}.feature span{color:var(--muted);font-size:14px;display:block}
 @media (max-width:720px){.feature img{width:96px;height:80px}}
+
+.topic-links{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.topic-links a{padding:8px 14px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-size:15px;background:#fff}
+.topic-links a:hover{border-color:var(--orange)}
+.qa h2{font-size:21px;margin-top:30px}
