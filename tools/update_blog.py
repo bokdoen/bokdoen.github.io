@@ -88,7 +88,10 @@ def main():
     print(f"RSS 글 {len(items)}개 읽음")
     cases_p = ROOT / "cases.html"
     cases = cases_p.read_text(encoding="utf-8")
+    # 목록에 있는 글 + 자세히 보는 사례 페이지(cases/)로 따로 만든 글은 건너뜀
     have = set(re.findall(rf"blog\.naver\.com/{BLOG_ID}/(\d+)", cases))
+    for f in (ROOT / "cases").glob("*.html"):
+        have |= set(re.findall(rf"blog\.naver\.com/{BLOG_ID}/(\d+)", f.read_text(encoding="utf-8")))
     new = sorted([i for i in items if i["id"] not in have], key=lambda i: i["date"], reverse=True)
     if not new:
         print("새 글 없음 — 바꾼 파일 없음")
@@ -100,7 +103,10 @@ def main():
     m = UL_RE.search(cases)
     if not m:
         sys.exit("cases.html에서 목록을 찾지 못함")
-    body = "\n".join(li(i) for i in new) + "\n" + m.group(2)
+    # 새 글과 기존 글을 합쳐 날짜 최신순으로 정렬
+    allli = [li(i) for i in new] + LI_RE.findall(m.group(2))
+    allli.sort(key=lambda x: re.search(r'datetime="([\d-]+)"', x).group(1), reverse=True)
+    body = "\n".join(allli)
     cases = cases[: m.start()] + m.group(1) + body + m.group(3) + cases[m.end():]
     cases, n1 = re.subn(r"실제 작업 현장 (\d+)건", lambda x: f"실제 작업 현장 {int(x.group(1)) + len(new)}건", cases)
     cases_p.write_text(cases, encoding="utf-8")
